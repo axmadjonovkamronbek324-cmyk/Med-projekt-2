@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shifo Plus — Ko'p tarmoqli klinika</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fraunces', 'serif'],
+            sans: ['Onest', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ink: '#10211f',
+            muted: '#5b6b68',
+            line: '#dfe7e4',
+            paper: '#f6f8f5',
+            brand: { 50: '#e9f6f1', 100: '#cdebe0', 500: '#14806a', 600: '#0f6b58', 700: '#0b5446' },
+            coral: '#e2614b',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { text-wrap: pretty; }
+    .chip[aria-pressed="true"] { background:#10211f; color:#fff; border-color:#10211f; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body class="bg-paper font-sans text-ink antialiased">
+
+  <!-- Yuqori info qatori -->
+  <div class="bg-ink text-white/80 text-sm">
+    <div class="max-w-7xl mx-auto px-5 py-2 flex flex-wrap justify-between gap-2">
+      <span>Du–Sha: 08:00–20:00 · Yakshanba: 09:00–15:00</span>
+      <span>Tez yordam: <a href="tel:103" class="text-white font-semibold">103</a> · Qabulxona: <a href="tel:+998712000000" class="text-white font-semibold">+998 71 200 00 00</a></span>
+    </div>
+  </div>
+
+  <!-- Navigatsiya -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b border-line">
+    <nav class="max-w-7xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2">
+        <span class="w-9 h-9 rounded-lg bg-brand-500 grid place-items-center text-white font-bold text-xl">+</span>
+        <span class="font-display text-2xl font-semibold">Shifo Plus</span>
+      </a>
+      <ul class="hidden md:flex gap-8 text-[15px] font-medium text-muted">
+        <li><a href="#yonalishlar" class="hover:text-ink">Yo'nalishlar</a></li>
+        <li><a href="#shifokorlar" class="hover:text-ink">Shifokorlar</a></li>
+        <li><a href="#narxlar" class="hover:text-ink">Narxlar</a></li>
+        <li><a href="#savollar" class="hover:text-ink">Savollar</a></li>
+        <li><a href="#aloqa" class="hover:text-ink">Aloqa</a></li>
+      </ul>
+      <div class="flex items-center gap-2">
+        <button data-open-booking class="bg-coral hover:bg-[#cc4f3a] text-white px-5 h-11 rounded-full font-semibold">Qabulga yozilish</button>
+        <button id="menuBtn" class="md:hidden w-11 h-11 rounded-full border border-line" aria-label="Menyu">☰</button>
+      </div>
+    </nav>
+    <div id="mobileMenu" class="md:hidden hidden border-t border-line px-5 py-3 space-y-1">
+      <a href="#yonalishlar" class="block py-2">Yo'nalishlar</a>
+      <a href="#shifokorlar" class="block py-2">Shifokorlar</a>
+      <a href="#narxlar" class="block py-2">Narxlar</a>
+      <a href="#savollar" class="block py-2">Savollar</a>
+      <a href="#aloqa" class="block py-2">Aloqa</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-7xl mx-auto px-5 pt-14 pb-16 grid lg:grid-cols-12 gap-10 items-end">
+    <div class="lg:col-span-7">
+      <p class="text-brand-600 font-semibold mb-4">Ko'p tarmoqli oilaviy klinika</p>
+      <h1 class="font-display text-5xl md:text-6xl leading-[1.05] font-semibold">
+        Tishdan tortib yurakkacha — <span class="text-brand-500">barcha shifokorlar</span> bir binoda.
+      </h1>
+      <p class="mt-6 text-lg text-muted max-w-xl">
+        Stomatolog, logoped, pediatr, kardiolog, nevrolog va yana o'nlab mutaxassislar.
+        Kerakli shifokorni toping va onlayn qabulga yoziling.
+      </p>
+      <!-- Qidiruv -->
+      <form id="heroSearch" class="mt-8 flex flex-col sm:flex-row gap-2 bg-white border border-line rounded-2xl p-2 max-w-xl shadow-sm">
+        <input id="heroInput" type="text" placeholder="Masalan: tish, logoped, bosh og'rig'i…" class="flex-1 px-4 h-12 rounded-xl outline-none focus:ring-2 focus:ring-brand-500" />
+        <button class="bg-ink text-white px-6 h-12 rounded-xl font-semibold">Shifokor topish</button>
+      </form>
+      <div class="mt-4 flex flex-wrap gap-2 text-sm" id="popularTags"></div>
+    </div>
+
+    <!-- Bugungi qabul kartasi -->
+    <aside class="lg:col-span-5 bg-white border border-line rounded-3xl p-6">
+      <div class="flex justify-between items-baseline">
+        <h2 class="font-display text-2xl font-semibold">Bugun bo'sh vaqtlar</h2>
+        <span class="text-sm text-muted" id="todayLabel"></span>
+      </div>
+      <ul id="todaySlots" class="mt-5 divide-y divide-line"></ul>
+      <a href="#shifokorlar" class="mt-5 inline-block text-brand-600 font-semibold hover:underline">Barcha shifokorlar →</a>
+    </aside>
+  </section>
+
+  <!-- Yo'nalishlar -->
+  <section id="yonalishlar" class="bg-white border-y border-line">
+    <div class="max-w-7xl mx-auto px-5 py-16">
+      <div class="flex flex-wrap justify-between items-end gap-4 mb-10">
+        <div>
+          <h2 class="font-display text-4xl font-semibold">Barcha yo'nalishlar</h2>
+          <p class="text-muted mt-2">Yo'nalishni bosing — shu sohadagi shifokorlar ko'rsatiladi.</p>
+        </div>
+        <p class="text-muted"><span id="specCount" class="font-semibold text-ink"></span> ta mutaxassislik</p>
+      </div>
+      <div id="specGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-line"></div>
+    </div>
+  </section>
+
+  <!-- Shifokorlar -->
+  <section id="shifokorlar" class="max-w-7xl mx-auto px-5 py-16">
+    <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
+      <h2 class="font-display text-4xl font-semibold">Shifokorlar</h2>
+      <input id="docSearch" type="search" placeholder="Ism yoki mutaxassislik…" class="w-full sm:w-80 h-11 px-4 rounded-full border border-line bg-white outline-none focus:ring-2 focus:ring-brand-500" />
+    </div>
+    <div id="chips" class="flex gap-2 overflow-x-auto pb-3 mb-6"></div>
+    <div id="docGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    <p id="docEmpty" class="hidden text-center text-muted py-16">Hech narsa topilmadi. Boshqa so'z bilan qidirib ko'ring.</p>
+  </section>
+
+  <!-- Narxlar -->
+  <section id="narxlar" class="bg-ink text-white">
+    <div class="max-w-7xl mx-auto px-5 py-16 grid lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-4">
+        <h2 class="font-display text-4xl font-semibold">Narxlar</h2>
+        <p class="text-white/70 mt-3">Asosiy xizmatlar narxi. To'liq prays-list qabulxonada.</p>
+        <p class="text-white/50 text-sm mt-6">* Narxlar namuna sifatida berilgan.</p>
+      </div>
+      <div class="lg:col-span-8">
+        <table class="w-full text-left">
+          <thead class="text-white/50 text-sm">
+            <tr class="border-b border-white/15"><th class="py-3 font-medium">Xizmat</th><th class="py-3 font-medium text-right">Narx (so'm)</th></tr>
+          </thead>
+          <tbody id="priceBody" class="text-[17px]"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="savollar" class="max-w-4xl mx-auto px-5 py-16">
+    <h2 class="font-display text-4xl font-semibold mb-8">Ko'p so'raladigan savollar</h2>
+    <div id="faq" class="divide-y divide-line border-y border-line"></div>
+  </section>
+
+  <!-- Aloqa -->
+  <section id="aloqa" class="bg-brand-50 border-t border-line">
+    <div class="max-w-7xl mx-auto px-5 py-16 grid md:grid-cols-3 gap-10">
+      <div>
+        <h3 class="font-display text-2xl font-semibold">Manzil</h3>
+        <p class="mt-3 text-muted">Toshkent sh., Yunusobod tumani,<br />Amir Temur ko'chasi, 100-uy</p>
+        <p class="text-sm text-muted mt-2">Mo'ljal: metro "Bodomzor"</p>
+      </div>
+      <div>
+        <h3 class="font-display text-2xl font-semibold">Bog'lanish</h3>
+        <p class="mt-3"><a href="tel:+998712000000" class="font-semibold hover:underline">+998 71 200 00 00</a></p>
+        <p><a href="mailto:info@shifoplus.uz" class="hover:underline">info@shifoplus.uz</a></p>
+        <p class="mt-2"><a href="#" class="text-brand-600 font-semibold">Telegram: @shifoplus</a></p>
+      </div>
+      <div>
+        <h3 class="font-display text-2xl font-semibold">Ish vaqti</h3>
+        <p class="mt-3 text-muted">Dushanba–Shanba: 08:00–20:00<br />Yakshanba: 09:00–15:00<br />Laboratoriya: 07:30 dan</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-ink text-white/60 text-sm">
+    <div class="max-w-7xl mx-auto px-5 py-6 flex flex-wrap justify-between gap-2">
+      <span>© <span id="year"></span> Shifo Plus klinikasi. Litsenziya № 00000 (namuna).</span>
+      <span>Sayt ma'lumotlari namuna — o'z klinikangiz ma'lumotlari bilan almashtiring.</span>
+    </div>
+  </footer>
+
+  <!-- Qabulga yozilish oynasi -->
+  <dialog id="booking" class="rounded-3xl p-0 w-[min(560px,94vw)] backdrop:bg-ink/60">
+    <form id="bookingForm" class="p-7 space-y-4">
+      <div class="flex justify-between items-start">
+        <div>
+          <h3 class="font-display text-3xl font-semibold">Qabulga yozilish</h3>
+          <p class="text-muted text-sm mt-1">Operator 15 daqiqa ichida qo'ng'iroq qiladi.</p>
+        </div>
+        <button type="button" data-close class="w-10 h-10 rounded-full hover:bg-paper text-xl" aria-label="Yopish">×</button>
+      </div>
+      <label class="block"><span class="text-sm font-medium">Ism familiya *</span>
+        <input name="name" required class="mt-1 w-full h-11 px-4 rounded-xl border border-line focus:ring-2 focus:ring-brand-500 outline-none" /></label>
+      <label class="block"><span class="text-sm font-medium">Telefon *</span>
+        <input name="phone" required type="tel" placeholder="+998 __ ___ __ __" pattern="[+0-9 ()-]{9,}" class="mt-1 w-full h-11 px-4 rounded-xl border border-line focus:ring-2 focus:ring-brand-500 outline-none" /></label>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="block"><span class="text-sm font-medium">Yo'nalish</span>
+          <select name="spec" id="bSpec" class="mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white"></select></label>
+        <label class="block"><span class="text-sm font-medium">Shifokor</span>
+          <select name="doctor" id="bDoc" class="mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white"></select></label>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="block"><span class="text-sm font-medium">Sana *</span>
+          <input name="date" id="bDate" type="date" required class="mt-1 w-full h-11 px-3 rounded-xl border border-line" /></label>
+        <label class="block"><span class="text-sm font-medium">Vaqt *</span>
+          <select name="time" required class="mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white" id="bTime"></select></label>
+      </div>
+      <label class="block"><span class="text-sm font-medium">Shikoyat (ixtiyoriy)</span>
+        <textarea name="note" rows="2" class="mt-1 w-full px-4 py-2 rounded-xl border border-line"></textarea></label>
+      <button class="w-full h-12 rounded-full bg-coral hover:bg-[#cc4f3a] text-white font-semibold">Yozilish</button>
+    </form>
+    <div id="bookingDone" class="hidden p-10 text-center">
+      <div class="w-14 h-14 rounded-full bg-brand-500 text-white grid place-items-center text-2xl mx-auto">✓</div>
+      <h3 class="font-display text-3xl font-semibold mt-4">Qabul band qilindi</h3>
+      <p id="doneText" class="text-muted mt-2"></p>
+      <button data-close class="mt-6 h-11 px-6 rounded-full bg-ink text-white font-semibold">Yopish</button>
+    </div>
+  </dialog>
+
+<script>
+/* ======== MA'LUMOTLAR (o'zingiznikiga almashtiring) ======== */
+const SPECS = [
+  { id:'stomatolog', name:'Stomatolog', desc:"Tish davolash, plomba, tish tozalash, protez", keys:'tish milk plomba' },
+  { id:'ortodont', name:'Ortodont', desc:"Breket, tishlarni tekislash, prikus", keys:'tish breket' },
+  { id:'logoped', name:'Logoped', desc:"Nutq rivoji, duduqlanish, tovush talaffuzi", keys:'nutq gapirish bola' },
+  { id:'defektolog', name:'Defektolog', desc:"Rivojlanishda orqada qolgan bolalar bilan ishlash", keys:'bola rivojlanish' },
+  { id:'pediatr', name:'Pediatr', desc:"Bolalar shifokori, 0–18 yosh", keys:'bola isitma' },
+  { id:'terapevt', name:'Terapevt', desc:"Umumiy ko'rik, shamollash, yo'llanma", keys:'isitma shamollash umumiy' },
+  { id:'kardiolog', name:'Kardiolog', desc:"Yurak, qon bosimi, EKG", keys:'yurak bosim' },
+  { id:'nevrolog', name:'Nevrolog', desc:"Bosh og'rig'i, bel og'rig'i, uyqusizlik", keys:"bosh og'rig'i asab bel" },
+  { id:'lor', name:'LOR (otorinolaringolog)', desc:"Quloq, tomoq, burun", keys:'quloq tomoq burun' },
+  { id:'oftalmolog', name:'Oftalmolog (ko\'z)', desc:"Ko'rish tekshiruvi, ko'zoynak tanlash", keys:"ko'z" },
+  { id:'dermatolog', name:'Dermatolog', desc:"Teri, toshma, akne, soch", keys:'teri toshma' },
+  { id:'ginekolog', name:'Ginekolog', desc:"Ayollar salomatligi, homiladorlik", keys:'ayol homila' },
+  { id:'urolog', name:'Urolog', desc:"Siydik yo'llari, erkaklar salomatligi", keys:'buyrak siydik' },
+  { id:'endokrinolog', name:'Endokrinolog', desc:"Qandli diabet, qalqonsimon bez", keys:'qand diabet' },
+  { id:'gastroenterolog', name:'Gastroenterolog', desc:"Oshqozon, ichak, jigar", keys:"oshqozon qorin" },
+  { id:'travmatolog', name:'Travmatolog-ortoped', desc:"Suyak, bo'g'im, sinish, lat yeyish", keys:"suyak bo'g'im" },
+  { id:'xirurg', name:'Xirurg', desc:"Jarrohlik ko'rik va amaliyotlar", keys:'operatsiya' },
+  { id:'psixolog', name:'Psixolog', desc:"Stress, xavotir, oilaviy maslahat", keys:'stress ruhiy' },
+  { id:'psixiatr', name:'Psixiatr', desc:"Depressiya, ruhiy kasalliklar", keys:'depressiya ruhiy' },
+  { id:'pulmonolog', name:'Pulmonolog', desc:"O'pka, astma, yo'tal", keys:"yo'tal o'pka" },
+  { id:'allergolog', name:'Allergolog', desc:"Allergiya testlari va davolash", keys:'allergiya' },
+  { id:'revmatolog', name:'Revmatolog', desc:"Bo'g'im yallig'lanishi, artrit", keys:"bo'g'im" },
+  { id:'nefrolog', name:'Nefrolog', desc:"Buyrak kasalliklari", keys:'buyrak' },
+  { id:'onkolog', name:'Onkolog', desc:"O'smalarni erta aniqlash", keys:'osma' },
+  { id:'reabilitolog', name:'Reabilitolog / massaj', desc:"Fizioterapiya, LFK, massaj", keys:'massaj fizio' },
+  { id:'diyetolog', name:'Diyetolog', desc:"Ozish, to'g'ri ovqatlanish", keys:'ozish vazn' },
+  { id:'uzi', name:'UZI diagnostika', desc:"Ultratovush tekshiruvi", keys:'uzi tekshiruv' },
+  { id:'laboratoriya', name:'Laboratoriya', desc:"Qon, siydik va boshqa tahlillar", keys:'tahlil qon' },
+];
+
+const DOCTORS = [
+  ['Aziz Karimov','stomatolog',12],['Nilufar Rahimova','stomatolog',8],['Sardor Aliyev','ortodont',10],
+  ['Dilnoza Yusupova','logoped',9],['Madina Tosheva','logoped',6],['Gulnora Saidova','defektolog',11],
+  ['Shahnoza Ergasheva','pediatr',15],['Bobur Xasanov','pediatr',7],['Rustam Nazarov','terapevt',20],
+  ['Feruza Abdullayeva','kardiolog',18],['Jasur Mirzayev','nevrolog',13],['Kamola Usmonova','lor',10],
+  ['Otabek Qodirov','oftalmolog',14],['Zarina Sobirova','dermatolog',9],['Malika Ismoilova','ginekolog',16],
+  ['Akmal Tursunov','urolog',12],['Laylo Hamidova','endokrinolog',11],['Sherzod Raximov','gastroenterolog',10],
+  ['Davron Yo\'ldoshev','travmatolog',17],['Anvar Sultonov','xirurg',22],['Sevara Komilova','psixolog',8],
+  ['Ulug\'bek Nurmatov','psixiatr',14],['Muhabbat Olimova','pulmonolog',12],['Nodira Jo\'rayeva','allergolog',9],
+  ['Ikrom Salimov','revmatolog',15],['Barno Qosimova','nefrolog',13],['Farhod Ahmedov','onkolog',19],
+  ['Temur Ganiyev','reabilitolog',7],['Mohira Xolmatova','diyetolog',6],['Asal Normatova','uzi',10],
+  ['Lola Mamatova','laboratoriya',12],
+].map(([name, spec, exp], i) => ({ id:i, name, spec, exp, price: 120000 + (i % 5) * 30000 }));
+
+const PRICES = [
+  ['Terapevt konsultatsiyasi','120 000'],['Tish davolash (plomba)','250 000 dan'],['Professional tish tozalash','300 000'],
+  ['Logoped mashg\'uloti (45 daq.)','150 000'],['Pediatr ko\'rigi','130 000'],['EKG + kardiolog','220 000'],
+  ['UZI (qorin bo\'shlig\'i)','180 000'],['Umumiy qon tahlili','45 000'],
+];
+
+const FAQ = [
+  ['Onlayn yozilish bepulmi?','Ha, yozilish bepul. To\'lov faqat qabul kuni klinikada amalga oshiriladi.'],
+  ['Bolalar uchun alohida shifokorlar bormi?','Ha — pediatr, bolalar logopedi, defektolog va bolalar stomatologi qabul qiladi.'],
+  ['Qanday to\'lov usullari bor?','Naqd, Uzcard, Humo, Click va Payme.'],
+  ['Qabulni bekor qilsam bo\'ladimi?','Albatta. Qabuldan kamida 2 soat oldin qabulxonaga qo\'ng\'iroq qiling.'],
+];
+
+/* ======== YORDAMCHI ======== */
+const $ = s => document.querySelector(s);
+const specName = id => SPECS.find(s => s.id === id)?.name || id;
+const initials = n => n.split(' ').map(w => w[0]).join('').slice(0,2);
+const fmt = n => n.toLocaleString('ru-RU').replace(/,/g,' ');
+const TIMES = ['09:00','09:30','10:00','10:30','11:00','11:30','14:00','14:30','15:00','15:30','16:00','17:00'];
+let activeSpec = 'all';
+
+/* ======== YO'NALISHLAR ======== */
+$('#specCount').textContent = SPECS.length;
+$('#specGrid').innerHTML = SPECS.map(s => {
+  const n = DOCTORS.filter(d => d.spec === s.id).length;
+  return `<button data-spec="${s.id}" class="text-left p-5 border-r border-b border-line hover:bg-brand-50 focus:bg-brand-50 outline-none transition group">
+    <div class="flex justify-between items-baseline gap-2">
+      <span class="font-semibold text-lg group-hover:text-brand-600">${s.name}</span>
+      <span class="text-xs text-muted whitespace-nowrap">${n} shifokor</span>
+    </div>
+    <p class="text-sm text-muted mt-1">${s.desc}</p></button>`;
+}).join('');
+$('#specGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-spec]'); if (!b) return;
+  setSpec(b.dataset.spec); $('#docSearch').value = '';
+  renderDocs(); $('#shifokorlar').scrollIntoView({behavior:'smooth'});
+});
+
+/* ======== MASHHUR TEGLAR ======== */
+$('#popularTags').innerHTML = '<span class="text-muted">Ko\'p qidiriladi:</span>' +
+  ['stomatolog','logoped','pediatr','kardiolog','nevrolog'].map(id =>
+    `<button data-spec="${id}" class="underline decoration-line underline-offset-4 hover:text-brand-600">${specName(id)}</button>`).join('');
+$('#popularTags').addEventListener('click', e => {
+  const b = e.target.closest('[data-spec]'); if (!b) return;
+  setSpec(b.dataset.spec); renderDocs(); $('#shifokorlar').scrollIntoView({behavior:'smooth'});
+});
+
+/* ======== FILTR CHIPLARI ======== */
+function renderChips() {
+  const all = [{id:'all', name:'Hammasi'}, ...SPECS];
+  $('#chips').innerHTML = all.map(s =>
+    `<button class="chip shrink-0 px-4 h-10 rounded-full border border-line bg-white text-sm font-medium hover:border-ink" data-chip="${s.id}" aria-pressed="${s.id===activeSpec}">${s.name}</button>`).join('');
+}
+function setSpec(id) { activeSpec = id; renderChips(); }
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-chip]'); if (!b) return; setSpec(b.dataset.chip); renderDocs();
+});
+
+/* ======== SHIFOKORLAR ======== */
+function renderDocs() {
+  const q = $('#docSearch').value.trim().toLowerCase();
+  const list = DOCTORS.filter(d => {
+    const s = SPECS.find(x => x.id === d.spec);
+    const hay = (d.name + ' ' + s.name + ' ' + s.desc + ' ' + s.keys).toLowerCase();
+    return (activeSpec === 'all' || d.spec === activeSpec) && (!q || hay.includes(q));
+  });
+  $('#docEmpty').classList.toggle('hidden', list.length > 0);
+  $('#docGrid').innerHTML = list.map(d => `
+    <article class="bg-white border border-line rounded-2xl p-5 flex flex-col">
+      <div class="flex gap-4 items-center">
+        <div class="w-14 h-14 rounded-full bg-brand-100 text-brand-700 grid place-items-center font-semibold text-lg shrink-0">${initials(d.name)}</div>
+        <div>
+          <h3 class="font-semibold text-lg leading-tight">${d.name}</h3>
+          <p class="text-brand-600 text-sm font-medium">${specName(d.spec)}</p>
+        </div>
+      </div>
+      <dl class="grid grid-cols-2 gap-2 text-sm mt-5">
+        <div><dt class="text-muted">Tajriba</dt><dd class="font-semibold">${d.exp} yil</dd></div>
+        <div><dt class="text-muted">Qabul narxi</dt><dd class="font-semibold">${fmt(d.price)} so'm</dd></div>
+      </dl>
+      <button data-book="${d.id}" class="mt-5 h-11 rounded-full border-2 border-ink font-semibold hover:bg-ink hover:text-white transition">Qabulga yozilish</button>
+    </article>`).join('');
+}
+$('#docSearch').addEventListener('input', renderDocs);
+$('#docGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-book]'); if (b) openBooking(+b.dataset.book);
+});
+
+/* Hero qidiruv */
+$('#heroSearch').addEventListener('submit', e => {
+  e.preventDefault(); setSpec('all');
+  $('#docSearch').value = $('#heroInput').value; renderDocs();
+  $('#shifokorlar').scrollIntoView({behavior:'smooth'});
+});
+
+/* ======== BUGUNGI BO'SH VAQTLAR ======== */
+const today = new Date();
+$('#todayLabel').textContent = today.toLocaleDateString('uz-UZ', {day:'numeric', month:'long'});
+$('#todaySlots').innerHTML = [0,3,6,9,10].map((i, k) => {
+  const d = DOCTORS[i];
+  return `<li class="py-3 flex justify-between items-center gap-3">
+    <div><p class="font-semibold">${d.name}</p><p class="text-sm text-muted">${specName(d.spec)}</p></div>
+    <button data-book="${d.id}" class="text-sm font-semibold px-3 h-9 rounded-full bg-brand-50 text-brand-700 hover:bg-brand-100">${TIMES[k*2+1]}</button></li>`;
+}).join('');
+$('#todaySlots').addEventListener('click', e => {
+  const b = e.target.closest('[data-book]'); if (b) openBooking(+b.dataset.book, b.textContent.trim());
+});
+
+/* ======== NARXLAR & FAQ ======== */
+$('#priceBody').innerHTML = PRICES.map(([n,p]) =>
+  `<tr class="border-b border-white/10"><td class="py-3">${n}</td><td class="py-3 text-right font-semibold tabular-nums">${p}</td></tr>`).join('');
+$('#faq').innerHTML = FAQ.map(([q,a]) => `
+  <details class="group py-5">
+    <summary class="flex justify-between cursor-pointer list-none font-semibold text-lg">${q}<span class="text-brand-600 group-open:rotate-45 transition text-2xl leading-none">+</span></summary>
+    <p class="text-muted mt-3">${a}</p></details>`).join('');
+
+/* ======== QABULGA YOZILISH ======== */
+const dlg = $('#booking');
+$('#bSpec').innerHTML = SPECS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+$('#bTime').innerHTML = TIMES.map(t => `<option>${t}</option>`).join('');
+const iso = d => d.toISOString().slice(0,10);
+$('#bDate').min = iso(today); $('#bDate').value = iso(today);
+function fillDocs(spec, selId) {
+  $('#bDoc').innerHTML = DOCTORS.filter(d => d.spec === spec)
+    .map(d => `<option value="${d.id}" ${d.id===selId?'selected':''}>${d.name}</option>`).join('');
+}
+$('#bSpec').addEventListener('change', e => fillDocs(e.target.value));
+function openBooking(docId, time) {
+  const d = DOCTORS.find(x => x.id === docId) || DOCTORS[0];
+  $('#bSpec').value = d.spec; fillDocs(d.spec, d.id);
+  if (time) $('#bTime').value = time;
+  $('#bookingForm').classList.remove('hidden'); $('#bookingDone').classList.add('hidden');
+  dlg.showModal();
+}
+document.querySelectorAll('[data-open-booking]').forEach(b => b.addEventListener('click', () => openBooking(activeSpec==='all'?0:DOCTORS.find(d=>d.spec===activeSpec).id)));
+dlg.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === dlg) dlg.close(); });
+$('#bookingForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  const doc = DOCTORS[+f.doctor];
+  const saved = JSON.parse(localStorage.getItem('bookings') || '[]');
+  saved.push({ ...f, doctorName: doc.name, created: new Date().toISOString() });
+  localStorage.setItem('bookings', JSON.stringify(saved));
+  $('#doneText').textContent = `${f.name}, siz ${f.date} kuni soat ${f.time} da ${doc.name} (${specName(doc.spec)}) qabuliga yozildingiz.`;
+  e.target.reset(); $('#bDate').value = iso(today);
+  $('#bookingForm').classList.add('hidden'); $('#bookingDone').classList.remove('hidden');
+});
+
+/* Mobil menyu, yil */
+$('#menuBtn').addEventListener('click', () => $('#mobileMenu').classList.toggle('hidden'));
+$('#mobileMenu').addEventListener('click', e => { if (e.target.tagName === 'A') $('#mobileMenu').classList.add('hidden'); });
+$('#year').textContent = today.getFullYear();
+
+renderChips(); renderDocs();
+</script>
+</body>
+</html>
